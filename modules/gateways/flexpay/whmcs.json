@@ -1,0 +1,36 @@
+{
+    "schema": "1.0",
+    "type": "whmcs-gateways",
+    "name": "flexpay",
+    "license": "proprietary",
+    "category": "payments",
+    "description": {
+        "name": "FlexPay (Mobile Money & Carte)",
+        "tagline": "Encaissez vos factures par Mobile Money (M-Pesa, Orange Money, Airtel Money, Afrimoney) et par carte Visa / Mastercard avec FlexPay.",
+        "long": "## Le paiement local et international, directement dans WHMCS.\n\n\n**FlexPay pour WHMCS** connecte votre installation à **FlexPay (Infoset)**, l'agrégateur de paiements de la République Démocratique du Congo. Vos clients règlent leurs factures **sans quitter votre espace client** et choisissent eux-mêmes leur moyen de paiement : **Mobile Money** (demande de validation envoyée sur leur téléphone) ou **carte bancaire** via la fenêtre sécurisée 3-D Secure de FlexPay.\n\nL'encaissement est **entièrement automatisé** : chaque notification FlexPay est contre-vérifiée auprès de l'API de vérification avant que la facture ne passe à « Payée », et le cron WHMCS rattrape automatiquement tout paiement dont la notification aurait été perdue.\n\n**Liens de paiement invité** : faites régler une facture par un tiers (employeur, proche, comptable) grâce à un lien signé et limité dans le temps, sans connexion — disponible dans l'admin, dans vos e-mails (`{$flexpay_pay_link}`) et côté client.\n\nDéveloppé par **JNK** pour LE WEB MAX — Support : info@lewebmax.com",
+        "features": [
+            "Mobile Money — M-Pesa, Orange Money, Airtel Money et Afrimoney avec validation par code PIN sur le téléphone du client.",
+            "Carte bancaire — Visa et Mastercard via la fenêtre sécurisée FlexPay (3-D Secure), conforme PCI-DSS.",
+            "Liens de paiement invité — paiement d'une facture sans connexion, via un lien signé HMAC et limité dans le temps.",
+            "Confirmation automatique — webhook contre-vérifié par l'API FlexPay, protection contre les doubles paiements et les montants altérés.",
+            "Réconciliation par le cron — aucun paiement perdu, même si la notification FlexPay n'arrive pas.",
+            "Suivi admin — historique des tentatives sur chaque facture, journaux de passerelle et de modules (token masqué)."
+        ]
+    },
+    "logo": {
+        "filename": "logo.png"
+    },
+    "support": {
+        "homepage": "https://lewebmax.com/",
+        "learn_more": "https://www.flexpay.cd/",
+        "email": "info@lewebmax.com",
+        "support_url": "https://my.lewebmax.com/submitticket.php",
+        "docs_url": "https://my.lewebmax.com/modules/gateways/flexpay/README.md"
+    },
+    "authors": [
+        {
+            "name": "JNK",
+            "homepage": "https://lewebmax.com/"
+        }
+    ]
+}
