@@ -247,9 +247,18 @@ class FlexPayClient
         $errno = curl_errno($ch);
         $error = curl_error($ch);
         $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $contentType = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
         curl_close($ch);
 
         $decoded = is_string($body) ? json_decode($body, true) : null;
+        if (!is_array($decoded) && is_string($body)) {
+            // Tolerate a UTF-8 BOM or stray output around the JSON document.
+            $start = strpos($body, '{');
+            $end = strrpos($body, '}');
+            if ($start !== false && $end !== false && $end > $start) {
+                $decoded = json_decode(substr($body, $start, $end - $start + 1), true);
+            }
+        }
 
         $this->log($method . ' ' . $url, $this->mask($payload), [
             'http' => $httpCode,
@@ -261,7 +270,8 @@ class FlexPayClient
             throw new FlexPayException('Connexion à FlexPay impossible : ' . $error);
         }
         if (!is_array($decoded)) {
-            throw new FlexPayException('Réponse FlexPay illisible (HTTP ' . $httpCode . ').');
+            $snippet = is_string($body) ? trim(preg_replace('/\s+/', ' ', strip_tags(substr($body, 0, 400)))) : '';
+            throw new FlexPayException('Réponse FlexPay illisible (HTTP ' . $httpCode . ', ' . ($contentType ?: 'type inconnu') . ', ' . strlen((string) $body) . ' octets)' . ($snippet !== '' ? ' : ' . substr($snippet, 0, 200) : '') . '.');
         }
 
         return $decoded;
