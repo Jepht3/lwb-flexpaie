@@ -21,7 +21,7 @@ class Gateway
 {
     const MODULE = 'flexpay';
     const TABLE = 'mod_flexpay_transactions';
-    const VERSION = '1.0.5';
+    const VERSION = '1.0.6';
 
     const SUPPORTED_CURRENCIES = ['USD', 'CDF'];
 

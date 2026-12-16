@@ -10,7 +10,7 @@
  *
  * @category  Payment Gateway
  * @author    JNK
- * @version   1.0.5
+ * @version   1.0.6
  */
 
 if (!defined('WHMCS')) {
@@ -137,7 +137,7 @@ function flexpay_config()
             'FriendlyName' => 'URL API (avancé)',
             'Type' => 'text',
             'Size' => '60',
-            'Description' => 'Laisser vide. Par défaut : https://backend.flexpay.cd/api/rest/v1',
+            'Description' => 'Laisser vide. Par défaut : https://corporateapi.flexpay.cd/api/rest/v1 (les anciennes adresses backend.flexpay.cd sont ignorées)',
         ],
         'checkApiUrl' => [
             'FriendlyName' => 'URL API vérification (avancé)',
@@ -149,7 +149,7 @@ function flexpay_config()
             'FriendlyName' => 'URL API carte (avancé)',
             'Type' => 'text',
             'Size' => '60',
-            'Description' => 'Laisser vide. Par défaut : https://cardpayment.flexpay.cd/v1.1/pay',
+            'Description' => 'Laisser vide : les cartes passent par le même endpoint paymentService (type 2).',
         ],
     ];
 }
