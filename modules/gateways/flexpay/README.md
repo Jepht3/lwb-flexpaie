@@ -1,6 +1,6 @@
 # FlexPay pour WHMCS — Mobile Money & Carte bancaire
 
-**Catégorie :** Payment Gateway · **Développeur :** JNK · **Version :** 1.0.2
+**Catégorie :** Payment Gateway · **Développeur :** JNK · **Version :** 1.0.6
 
 ## Description
 
@@ -136,7 +136,12 @@ Chaque lien est signé (HMAC-SHA256) et expire au bout du nombre de jours config
 - Si FlexPay change ses URL d'API, renseignez les champs **URL API (avancé)** et **URL API carte (avancé)**. Aucune modification du code n'est nécessaire.
 - Les remboursements se font depuis votre espace marchand FlexPay. FlexPay ne propose pas d'API publique de remboursement.
 - Endpoints utilisés :
-  - `POST https://backend.flexpay.cd/api/rest/v1/paymentService` (Mobile Money, `type=1`)
-  - `POST https://cardpayment.flexpay.cd/v1.1/pay` (Carte)
+  - `POST https://corporateapi.flexpay.cd/api/rest/v1/paymentService` (Mobile Money, `type=1`)
+  - `POST https://corporateapi.flexpay.cd/api/rest/v1/paymentService` (Carte, `type=2`, avec `approve_url`, `cancel_url` et `decline_url`)
   - `GET  https://apicheck.flexpaie.com/api/rest/v1/check/{orderNumber}` (vérification, hôte communiqué par FlexPay en 2026)
-  - Sandbox : mêmes chemins sur `beta-backend.flexpay.cd` et `beta-cardpayment.flexpay.cd`
+  - Sandbox : `beta-backend.flexpay.cd` et `beta-cardpayment.flexpay.cd`
+  - Les anciennes adresses `backend.flexpay.cd` et `cardpayment.flexpay.cd` ne répondent plus (délai dépassé depuis décembre 2026) : si elles sont saisies dans la configuration, le module les ignore et utilise la nouvelle adresse.
+
+## Historique
+
+- **1.0.6** : nouvelles API FlexPay (documentation rév. 2.1 du 30/10/2026). Mobile Money et carte passent par `corporateapi.flexpay.cd/api/rest/v1/paymentService` (`type` 1 ou 2), le champ `callback_url` est envoyé, les statuts 3 (à rembourser), 4 (remboursé) et 5 (annulé) ne valident plus la facture.

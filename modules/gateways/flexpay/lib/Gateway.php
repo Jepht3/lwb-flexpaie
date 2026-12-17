@@ -21,7 +21,7 @@ class Gateway
 {
     const MODULE = 'flexpay';
     const TABLE = 'mod_flexpay_transactions';
-    const VERSION = '1.0.5';
+    const VERSION = '1.0.7';
 
     const SUPPORTED_CURRENCIES = ['USD', 'CDF'];
 
@@ -59,7 +59,11 @@ class Gateway
             } catch (\Throwable $e) {
                 $vars = [];
             }
-            self::$settings = is_array($vars) ? $vars : [];
+            $vars = is_array($vars) ? $vars : [];
+            // Only the merchant code and token are configured by hand; the rest is fixed.
+            $vars['cardDisplay'] = 'redirect';
+            $vars['allowClientShare'] = $vars['allowClientShare'] ?? 'on';
+            self::$settings = $vars;
         }
         return self::$settings;
     }
@@ -76,10 +80,11 @@ class Gateway
         return new FlexPayClient([
             'merchant' => $s['merchantCode'] ?? '',
             'token' => $s['apiToken'] ?? '',
-            'sandbox' => ($s['environment'] ?? '') === 'sandbox',
-            'api_base' => $s['apiBaseUrl'] ?? '',
-            'check_base' => $s['checkApiUrl'] ?? '',
-            'card_url' => $s['cardApiUrl'] ?? '',
+            // Always production with the default FlexPay endpoints (see FlexPayClient).
+            'sandbox' => false,
+            'api_base' => '',
+            'check_base' => '',
+            'card_url' => '',
         ], function ($action, $request, $response) use ($s) {
             logModuleCall(self::MODULE, $action, $request, $response, '', [$s['apiToken'] ?? '']);
         });
@@ -106,19 +111,18 @@ class Gateway
     public static function webhookKey()
     {
         $s = self::settings();
-        return trim((string) ($s['webhookKey'] ?? ''));
+        $key = trim((string) ($s['webhookKey'] ?? ''));
+        if ($key === '') {
+            // Not configured by hand: derive a stable key from the WHMCS install.
+            $key = substr(hash_hmac('sha256', 'flexpay-webhook', (string) ($GLOBALS['cc_encryption_hash'] ?? '')), 0, 32);
+        }
+        return $key;
     }
 
     public static function methodEnabled($method)
     {
-        $s = self::settings();
-        if ($method === 'mobile') {
-            return ($s['enableMobile'] ?? '') === 'on';
-        }
-        if ($method === 'card') {
-            return ($s['enableCard'] ?? '') === 'on';
-        }
-        return false;
+        // Both payment methods are always available.
+        return $method === 'mobile' || $method === 'card';
     }
 
     // ------------------------------------------------------------------
@@ -263,7 +267,7 @@ class Gateway
     {
         if ($days === null) {
             $s = self::settings();
-            $days = max(1, (int) ($s['linkValidityDays'] ?? 30));
+            $days = max(1, (int) ($s['linkValidityDays'] ?? 5));
         }
         $expires = time() + ((int) $days * 86400);
         return self::moduleUrl('pay.php') . '?' . http_build_query([

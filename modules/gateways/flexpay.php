@@ -10,7 +10,7 @@
  *
  * @category  Payment Gateway
  * @author    JNK
- * @version   1.0.5
+ * @version   1.0.7
  */
 
 if (!defined('WHMCS')) {
@@ -41,9 +41,6 @@ function flexpay_config()
         // Table creation is retried on first use.
     }
 
-    $systemUrl = rtrim((string) \WHMCS\Config\Setting::getValue('SystemURL'), '/');
-    $callback = $systemUrl . '/modules/gateways/callback/flexpay.php';
-
     return [
         'FriendlyName' => [
             'Type' => 'System',
@@ -70,86 +67,7 @@ function flexpay_config()
             'FriendlyName' => 'Token API (Bearer)',
             'Type' => 'password',
             'Size' => '80',
-            'Description' => 'Token d\'authentification FlexPay (sans le préfixe « Bearer »).',
-        ],
-        'environment' => [
-            'FriendlyName' => 'Environnement',
-            'Type' => 'dropdown',
-            'Options' => [
-                'live' => 'Production',
-                'sandbox' => 'Sandbox (test)',
-            ],
-            'Default' => 'live',
-        ],
-        'enableMobile' => [
-            'FriendlyName' => 'Mobile Money',
-            'Type' => 'yesno',
-            'Description' => 'Activer M-Pesa, Orange Money, Airtel Money, Afrimoney.',
-        ],
-        'enableCard' => [
-            'FriendlyName' => 'Carte bancaire',
-            'Type' => 'yesno',
-            'Description' => 'Activer Visa, Mastercard et autres cartes.',
-        ],
-        'cardDisplay' => [
-            'FriendlyName' => 'Affichage du formulaire carte',
-            'Type' => 'dropdown',
-            'Options' => [
-                'popup' => 'Fenêtre sécurisée par-dessus la facture (recommandé)',
-                'redirect' => 'Redirection vers la page FlexPay',
-            ],
-            'Default' => 'popup',
-            'Description' => 'La page carte de FlexPay interdit l\'affichage intégré (X-Frame-Options) : '
-                . 'elle s\'ouvre dans une fenêtre sécurisée et le client revient automatiquement sur sa facture.',
-        ],
-        'webhookKey' => [
-            'FriendlyName' => 'Clé secrète webhook',
-            'Type' => 'text',
-            'Size' => '40',
-            'Description' => 'Chaîne aléatoire ajoutée à l\'URL de callback (recommandé).<br>'
-                . 'URL de callback : <code>' . htmlspecialchars($callback) . '?k=VOTRE_CLE</code>',
-        ],
-        'linkSecret' => [
-            'FriendlyName' => 'Secret des liens invités',
-            'Type' => 'password',
-            'Size' => '60',
-            'Description' => 'Sert à signer les liens de paiement sans connexion. Le modifier invalide tous les liens existants.',
-        ],
-        'linkValidityDays' => [
-            'FriendlyName' => 'Validité des liens invités (jours)',
-            'Type' => 'text',
-            'Size' => '5',
-            'Default' => '30',
-        ],
-        'allowClientShare' => [
-            'FriendlyName' => 'Partage par le client',
-            'Type' => 'yesno',
-            'Description' => 'Le client peut copier un lien de paiement pour faire régler sa facture par un tiers.',
-        ],
-        'feePercent' => [
-            'FriendlyName' => 'Frais FlexPay (%)',
-            'Type' => 'text',
-            'Size' => '5',
-            'Default' => '0',
-            'Description' => 'Optionnel : enregistré comme frais de transaction dans WHMCS.',
-        ],
-        'apiBaseUrl' => [
-            'FriendlyName' => 'URL API (avancé)',
-            'Type' => 'text',
-            'Size' => '60',
-            'Description' => 'Laisser vide. Par défaut : https://backend.flexpay.cd/api/rest/v1',
-        ],
-        'checkApiUrl' => [
-            'FriendlyName' => 'URL API vérification (avancé)',
-            'Type' => 'text',
-            'Size' => '60',
-            'Description' => 'Laisser vide. Par défaut : https://apicheck.flexpaie.com/api/rest/v1',
-        ],
-        'cardApiUrl' => [
-            'FriendlyName' => 'URL API carte (avancé)',
-            'Type' => 'text',
-            'Size' => '60',
-            'Description' => 'Laisser vide. Par défaut : https://cardpayment.flexpay.cd/v1.1/pay',
+            'Description' => 'Token d\'authentification FlexPay (sans le préfixe « Bearer »). Tout le reste est automatique : Mobile Money et carte activés, clé de callback générée.',
         ],
     ];
 }
@@ -162,9 +80,6 @@ function flexpay_config_validate(array $params)
     }
     if (trim((string) ($params['apiToken'] ?? '')) === '') {
         $errors[] = 'Le token API est obligatoire.';
-    }
-    if (($params['enableMobile'] ?? '') !== 'on' && ($params['enableCard'] ?? '') !== 'on') {
-        $errors[] = 'Activez au moins un moyen de paiement (Mobile Money ou Carte).';
     }
     if ($errors) {
         $message = implode(' ', $errors);
@@ -205,7 +120,7 @@ function flexpay_link($params)
         'b' => 1,
     ]);
     $shareUrl = null;
-    if (($params['allowClientShare'] ?? '') === 'on') {
+    if (($params['allowClientShare'] ?? 'on') === 'on') {
         $shareUrl = Gateway::guestPayUrl($invoiceId);
     }
 
